@@ -7,13 +7,16 @@ export class InstanceService {
   constructor(private readonly configService: ConfigService) {}
 
   getInstanceData(): InstanceDataDto {
+    const tls = this.configService.getOrThrow<string>('INSTANCE_TLS') == 'true';
+    const portEnv = this.configService.get<string>('INSTANCE_PORT');
+    const port = portEnv ? Number.parseInt(portEnv) : undefined;
     const instanceData: InstanceDataDto = {
       fullUrl: '',
       id: this.configService.getOrThrow<string>('INSTANCE_ID'),
-      tls: this.configService.getOrThrow<boolean>('INSTANCE_TLS'),
+      tls,
       name: this.configService.getOrThrow<string>('INSTANCE_NAME'),
       host: this.configService.getOrThrow<string>('INSTANCE_HOST'),
-      port: this.configService.get<number>('INSTANCE_PORT'),
+      port,
     };
     const prefix = instanceData.tls ? 'https://' : 'http://';
     const suffix = instanceData.port ? `:${instanceData.port}` : '';
