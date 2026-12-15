@@ -1,4 +1,5 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Controller, Post, Body } from '@nestjs/common';
+
 import { AuthService } from './auth.service.js';
 import { StartRegistrationResponseDto } from './dtos/start-registration-response.dto.js';
 import { StartRegistrationDto } from './dtos/start-registration.dto.js';
@@ -8,7 +9,9 @@ import { StartLoginDto } from './dtos/start-login.dto.js';
 import { StartLoginResponseDto } from './dtos/start-login-response.dto.js';
 import { FinishLoginDto } from './dtos/finish-login.dto.js';
 import { FinishLoginResponseDto } from './dtos/finish-login-response.dto.js';
+import { Public } from '../common/decorators/public.decorator.js';
 
+@Public()
 @Controller('auth')
 export class AuthController {
   constructor(private readonly service: AuthService) {}

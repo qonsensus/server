@@ -134,9 +134,9 @@ export class AuthService {
     // 7 days in ms
     const sessionKeyTtl = 7 * 24 * 60 * 60 * 1000;
     const sessionCacheKey = sessionKey;
-    await this.cache.set(sessionCacheKey, true, sessionKeyTtl);
+    await this.cache.set(sessionCacheKey, 'true', sessionKeyTtl);
     // enable automatic refresh when TTL is below 1 hour
-    await this.cache.wrap(sessionCacheKey, () => true, {
+    await this.cache.wrap(sessionCacheKey, () => 'true', {
       ttl: sessionKeyTtl,
       refreshThreshold: 60 * 60 * 1000,
     });
