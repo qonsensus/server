@@ -127,9 +127,18 @@ export class AuthService {
       throw new NotFoundException(
         `Login state for '${data.username}' has expired or does not exist.`,
       );
-    const { sessionKey } = opaque.server.finishLogin({
+    const sessionKey = opaque.server.finishLogin({
       finishLoginRequest: data.finishLoginRequest,
       serverLoginState,
+    }).sessionKey;
+    // 7 days in ms
+    const sessionKeyTtl = 7 * 24 * 60 * 60 * 1000;
+    const sessionCacheKey = sessionKey;
+    await this.cache.set(sessionCacheKey, true, sessionKeyTtl);
+    // enable automatic refresh when TTL is below 1 hour
+    await this.cache.wrap(sessionCacheKey, () => true, {
+      ttl: sessionKeyTtl,
+      refreshThreshold: 60 * 60 * 1000,
     });
     return {
       sessionToken: sessionKey,
