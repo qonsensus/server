@@ -1,6 +1,7 @@
 // mikro-orm.config.ts
 import { ReflectMetadataProvider } from '@mikro-orm/decorators/legacy';
 import { defineConfig } from '@mikro-orm/postgresql';
+import 'dotenv/config';
 
 export default defineConfig({
   dbName: process.env.DB_NAME,

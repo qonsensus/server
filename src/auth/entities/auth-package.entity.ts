@@ -8,6 +8,6 @@ export class AuthPackage {
   @Property({ index: true })
   username: string;
 
-  @Property()
+  @Property({type:'text'})
   registrationRecord: string;
 }
