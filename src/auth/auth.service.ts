@@ -16,6 +16,10 @@ import { StartRegistrationResponseDto } from './dtos/start-registration-response
 import { v4 } from 'uuid';
 import { FinishRegistrationResponseDto } from './dtos/finish-registration-response.dto.js';
 import { FinishRegistrationDto } from './dtos/finish-registration.dto.js';
+import { StartLoginDto } from './dtos/start-login.dto.js';
+import { StartLoginResponseDto } from './dtos/start-login-response.dto.js';
+import { FinishLoginDto } from './dtos/finish-login.dto.js';
+import { FinishLoginResponseDto } from './dtos/finish-login-response.dto.js';
 
 @Injectable()
 export class AuthService {
@@ -86,6 +90,49 @@ export class AuthService {
       authPackage: authPackage,
       message: `User '${authPackage.username}' registered successfully.`,
       success: true,
+    };
+  }
+
+  async startLogin(data: StartLoginDto): Promise<StartLoginResponseDto> {
+    // fetch auth package based on provided username
+    const authPackage = await this.authPackageRepository.findOne({
+      username: data.username,
+    });
+    if (!authPackage)
+      throw new NotFoundException(`User '${data.username}' does not exist.`);
+    const serverSetup = this.config.getOrThrow<string>('OPAQUE_SETUP');
+    // create login request
+    const { loginResponse, serverLoginState } = opaque.server.startLogin({
+      userIdentifier: data.username,
+      registrationRecord: authPackage.registrationRecord,
+      serverSetup,
+      startLoginRequest: data.startLoginRequest,
+    });
+    // cache login state for 10 seconds -> needed to finish login request
+    await this.cache.set(
+      `loginState:${data.username}`,
+      serverLoginState,
+      10000,
+    );
+    return {
+      loginResponse,
+    };
+  }
+
+  async finishLogin(data: FinishLoginDto): Promise<FinishLoginResponseDto> {
+    const serverLoginState = await this.cache.get<string>(
+      `loginState:${data.username}`,
+    );
+    if (!serverLoginState)
+      throw new NotFoundException(
+        `Login state for '${data.username}' has expired or does not exist.`,
+      );
+    const { sessionKey } = opaque.server.finishLogin({
+      finishLoginRequest: data.finishLoginRequest,
+      serverLoginState,
+    });
+    return {
+      sessionToken: sessionKey,
     };
   }
 }

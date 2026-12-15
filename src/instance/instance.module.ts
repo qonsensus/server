@@ -4,6 +4,6 @@ import { InstanceController } from './instance.controller.js';
 
 @Module({
   providers: [InstanceService],
-  controllers: [InstanceController]
+  controllers: [InstanceController],
 })
 export class InstanceModule {}
