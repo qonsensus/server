@@ -20,12 +20,15 @@ import { StartLoginDto } from './dtos/start-login.dto.js';
 import { StartLoginResponseDto } from './dtos/start-login-response.dto.js';
 import { FinishLoginDto } from './dtos/finish-login.dto.js';
 import { FinishLoginResponseDto } from './dtos/finish-login-response.dto.js';
+import { User } from '../user/entities/user.entity.js';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(AuthPackage)
     private readonly authPackageRepository: EntityRepository<AuthPackage>,
+    @InjectRepository(User)
+    private readonly userRepository: EntityRepository<User>,
     @Inject(CACHE_MANAGER) private readonly cache: Cache,
     private readonly config: ConfigService,
     private readonly em: EntityManager,
@@ -78,12 +81,22 @@ export class AuthService {
     if (!tokenValid)
       throw new UnauthorizedException(`Provided token is not valid.`);
 
+    const user = this.userRepository.create({
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      avatarUrl: undefined,
+      displayName: payload.username,
+      motd: undefined,
+      authPackage: new AuthPackage(),
+    });
+
     // create auth package in db
     const authPackage = this.authPackageRepository.create({
+      owner: user,
       registrationRecord: payload.registrationRecord,
-      id: undefined,
       username: payload.username,
     });
+    user.authPackage = authPackage;
     await this.em.flush();
 
     return {

@@ -9,6 +9,7 @@ import { AuthGuard } from './common/guards/auth.guard.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { InstanceModule } from './instance/instance.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { UserModule } from './user/user.module.js';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { AuthModule } from './auth/auth.module.js';
     }),
     AuthModule,
     InstanceModule,
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService, AuthGuard],

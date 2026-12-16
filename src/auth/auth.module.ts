@@ -6,6 +6,7 @@ import { AuthPackage } from './entities/auth-package.entity.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from '../common/guards/auth.guard.js';
+import { User } from '../user/entities/user.entity.js';
 
 @Module({
   providers: [
@@ -16,6 +17,9 @@ import { AuthGuard } from '../common/guards/auth.guard.js';
     },
   ],
   controllers: [AuthController],
-  imports: [MikroOrmModule.forFeature([AuthPackage]), CacheModule.register()],
+  imports: [
+    MikroOrmModule.forFeature([AuthPackage, User]),
+    CacheModule.register(),
+  ],
 })
 export class AuthModule {}
