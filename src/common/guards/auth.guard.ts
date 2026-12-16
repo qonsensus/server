@@ -10,6 +10,9 @@ import type { Cache } from 'cache-manager';
 import { Reflector } from '@nestjs/core';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import type { Request } from 'express';
+
+export type AuthenticatedRequest = Request & { user: { id: bigint } };
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -40,14 +43,13 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Missing token');
     }
 
-    const session = await this.cache.get<string>(token);
-    console.log(session);
-    if (!session) {
+    const userId = await this.cache.get<bigint>(token);
+    if (!userId) {
       throw new NotFoundException('Session not found or expired');
     }
 
     // Optional: attach user info to request for downstream handlers
-    request.user = { token };
+    request.user = { id: userId };
     return true;
   }
 }

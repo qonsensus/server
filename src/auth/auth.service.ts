@@ -140,6 +140,14 @@ export class AuthService {
       throw new NotFoundException(
         `Login state for '${data.username}' has expired or does not exist.`,
       );
+    const authPackage = await this.authPackageRepository.findOne(
+      { username: data.username },
+      { populate: ['owner'] },
+    );
+    if (!authPackage)
+      throw new NotFoundException(
+        `No auth package found for user '${data.username}'.`,
+      );
     const sessionKey = opaque.server.finishLogin({
       finishLoginRequest: data.finishLoginRequest,
       serverLoginState,
@@ -147,9 +155,13 @@ export class AuthService {
     // 7 days in ms
     const sessionKeyTtl = 7 * 24 * 60 * 60 * 1000;
     const sessionCacheKey = sessionKey;
-    await this.cache.set(sessionCacheKey, 'true', sessionKeyTtl);
+    await this.cache.set<bigint>(
+      sessionCacheKey,
+      authPackage.owner.id,
+      sessionKeyTtl,
+    );
     // enable automatic refresh when TTL is below 1 hour
-    await this.cache.wrap(sessionCacheKey, () => 'true', {
+    await this.cache.wrap<bigint>(sessionCacheKey, () => authPackage.owner.id, {
       ttl: sessionKeyTtl,
       refreshThreshold: 60 * 60 * 1000,
     });
